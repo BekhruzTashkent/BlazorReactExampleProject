@@ -1,0 +1,59 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<PacketVersions>10.0.2</PacketVersions>
+		<FusionVersion>11.4.7</FusionVersion>
+		<AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+		<NoWarn>$(NoWarn);CA1050</NoWarn>
+	</PropertyGroup>
+
+	<!--MICROSOFT-->
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="$(PacketVersions)" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(PacketVersions)" />
+		<PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="$(PacketVersions)" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(PacketVersions)" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="$(PacketVersions)">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<!--OTHERS-->
+	<ItemGroup>
+		<PackageReference Include="IdentityModel" Version="7.0.0" />
+		<PackageReference Include="NSwag.AspNetCore" Version="14.6.3" />
+	</ItemGroup>
+
+	<!-- ActualLab.FUSION-->
+	<ItemGroup>
+		<PackageReference Include="ActualLab.Fusion.Server" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Fusion.Blazor.Authentication" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Generators" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Fusion.Blazor" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Fusion.EntityFramework.Redis" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Fusion.EntityFramework.Npgsql" Version="$(FusionVersion)" />
+
+	</ItemGroup>
+
+	<!-- OPENTELEMETRY -->
+	<ItemGroup>
+		<PackageReference Include="OpenTelemetry" Version="1.14.0" />
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.14.0" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.14.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.14.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.14.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.14.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.14.0-beta.1" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.EventCounters" Version="1.14.0-alpha.1" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<ProjectReference Include="..\Client\Client.csproj" />
+		<ProjectReference Include="..\Services\Services.csproj" />
+		<ProjectReference Include="..\Shared\Shared.csproj" />
+	</ItemGroup>
+</Project>

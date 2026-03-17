@@ -1,0 +1,25 @@
+@inherits ErrorBoundary
+@inject UInjector _injector
+
+@*
+    This component serves as a main layout for the application, handling errors and displaying child content.
+    It uses an error boundary to catch exceptions and display custom error content if provided.
+*@
+
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else if (ErrorContent is not null)
+{
+    @ErrorContent(CurrentException)
+}
+
+@code {
+    protected override Task OnErrorAsync(Exception ex)
+    {
+        _injector.BackUrl = _injector.NavigationManager.Uri;
+        ex.HandleExceptions(_injector);
+        return Task.CompletedTask;
+    }
+}

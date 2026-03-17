@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<PublishTrimmed>true</PublishTrimmed>
+		<TrimmerDefaultAction>link</TrimmerDefaultAction>
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<PacketVersions>10.0.2</PacketVersions>
+		<FusionVersion>11.4.7</FusionVersion>
+		<AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+		<NoWarn>$(NoWarn);IL2026</NoWarn>
+		<NoWarn>$(NoWarn);IL2091</NoWarn>
+		<NoWarn>$(NoWarn);CS8600</NoWarn>
+		<NoWarn>$(NoWarn);CS8603</NoWarn>
+		<NoWarn>$(NoWarn);CA2208</NoWarn>
+		<NoWarn>$(NoWarn);CA2263</NoWarn>
+	</PropertyGroup>
+	<PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+		<MudIllegalParameters>V7IgnoreCase</MudIllegalParameters>
+	</PropertyGroup>
+	<!-- OTHERS -->
+	<ItemGroup>
+		<PackageReference Include="MudBlazor" Version="9.0.0-preview.1" />
+		<PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
+	</ItemGroup>
+	<!-- ActualLab.FUSION -->
+	<ItemGroup>
+		<PackageReference Include="ActualLab.Fusion.Blazor" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Fusion.Blazor.Authentication" Version="$(FusionVersion)" />
+		<PackageReference Include="ActualLab.Fusion.Ext.Contracts" Version="$(FusionVersion)" />
+	</ItemGroup>
+	<!-- MICROSOFT -->
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="$(PacketVersions)" />
+		<PackageReference Include="Microsoft.Extensions.Localization" Version="$(PacketVersions)" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.DataAnnotations.Validation" Version="3.2.0-rc1.20223.4" />
+		<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="$(PacketVersions)" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Shared\Shared.csproj" />
+	</ItemGroup>
+</Project>

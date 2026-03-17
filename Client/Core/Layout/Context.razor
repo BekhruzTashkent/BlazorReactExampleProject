@@ -1,0 +1,29 @@
+﻿@using ActualLab.Fusion.Blazor
+@using ActualLab.Fusion.Blazor.Authentication
+@using ActualLab.OS
+@implements IDisposable
+@inject ISessionResolver SessionResolver
+
+<CascadingAuthState UsePresenceReporter="true">
+    @ChildContent
+</CascadingAuthState>
+
+@code {
+    [Parameter]
+    public string SessionId { get; set; } = Session.Default.Id;
+
+    [Parameter]
+    public RenderFragment ChildContent { get; set; } = null!;
+
+    [Parameter]
+    public string RenderModeKey { get; set; } = "";
+
+    protected override void OnInitialized()
+    {
+        SessionResolver.Session = new Session(SessionId);
+    }
+
+    public void Dispose()
+    {
+    }
+}
