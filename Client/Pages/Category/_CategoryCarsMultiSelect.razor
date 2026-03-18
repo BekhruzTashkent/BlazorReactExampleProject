@@ -1,0 +1,11 @@
+@inherits ComputedStateComponent<TableResponse<CarView>>
+@{
+    var data = State.GetValue(Injector);
+}
+
+<MudSelect T="CarView" @attributes="@Attributes" Label="@Label" Required="@Required" Variant="Variant.Outlined" MultiSelection="true" SelectedValues="@Value" ToStringFunc="(x)=>x?.Name" SelectedValuesChanged="(vl) => UpdateValue(vl.ToList())">
+    @foreach (var item in data.Items)
+    {
+        <MudSelectItem T="CarView" Value="@item">@item.Name</MudSelectItem>
+    }
+</MudSelect>

@@ -1,0 +1,10 @@
+@page "/categories/{Id:long}"
+@inherits ComputedStateComponent<CategoryView>
+@{
+    var Model = State.GetValue(Injector);
+}
+
+<Client.Pages.Category._Form OnSubmit="OnSubmit" 
+                                    Model="Model" 
+                                    Processing="@Processing" 
+                                    IsNew="false"/>

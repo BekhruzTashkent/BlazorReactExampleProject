@@ -1,0 +1,10 @@
+@page "/todos/{Id:long}"
+@inherits ComputedStateComponent<TodoView>
+@{
+    var Model = State.GetValue(Injector);
+}
+
+<Client.Pages.Todo._Form OnSubmit="OnSubmit" 
+                                    Model="Model" 
+                                    Processing="@Processing" 
+                                    IsNew="false"/>

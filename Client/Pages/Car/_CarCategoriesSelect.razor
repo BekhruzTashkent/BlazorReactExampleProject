@@ -1,0 +1,13 @@
+@inherits MixedStateComponent<TableResponse<CategoryView>, string>
+@{
+    var data = State.GetValue(Injector);
+}
+<MudAutocomplete T="CategoryView" 
+                 @attributes="Attributes"
+                 Value="Value"
+                 Label="@Label"
+                 Immediate="true"
+                 Required="Required"
+                 Variant="Variant.Outlined"
+                 For="For"
+                 ValueChanged="UpdateValue" ToStringFunc="(x)=>x?.CategoryName" SearchFunc="Search" />

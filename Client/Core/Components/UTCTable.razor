@@ -1,4 +1,3 @@
-@inject UInjector Injector
 @typeparam Tclass where Tclass : class
 
 @if (Values == null && Values?.Items == null)
@@ -14,19 +13,20 @@ else
                 {
                     @HeadContent
                 }
-                <MudItem xs="12" lg="3">
-                    <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Value="@MutableState.Value.Search" Margin="Margin.Dense" Label="@L["Search"]" Variant="Variant.Outlined" Adornment="Adornment.End"
-                                  AdornmentIcon="@Icons.Material.Filled.Search" AdornmentColor="Color.Primary" />
-                </MudItem>
+                @if (Search == true)
+                {
+                    <MudItem xs="12" lg="3">
+                        <MudTextField T="string" ValueChanged="@OnSearch" Value="@MutableState.Value.Search" Margin="Margin.Dense" Label="@L["Search"]" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Filled.Search" AdornmentColor="Color.Primary" />
+                    </MudItem>
+                }
             </MudGrid>
         </MudPaper>
 
         <MudTable Items="Values.Items" T="Tclass" RowsPerPage=MutableState.Value.PageSize Hover="true" SortLabel="Sort By" Elevation="0" FixedHeader="true" FixedFooter="true" Height="60vh" Dense="true" Striped="true">
             <HeaderContent>
                 <TableSorter Columns="SortColumns" MutableState="MutableState" T="Tclass" />
-                @if (IsAction==true){
-                    <MudTh>Action</MudTh>
-                }
+                <MudTh>@L["Action"]</MudTh>
             </HeaderContent>
             <RowTemplate>
                 @ChildContent((context))
@@ -38,48 +38,25 @@ else
                 <MudText>@L["Loading"]...</MudText>
             </LoadingContent>
             <PagerContent>
-                <MudPagination Class="mt-4" Selected="MutableState!.Value.Page" SelectedChanged="PageChanged" Count="Count()" />
+                <MudGrid>
+                    <MudItem Style="align-items: center; margin-top: 16px">
+                        <MudText Style="padding: 0px;">@L["Total"]: @Values.TotalItems @L["Items"]</MudText>
+                    </MudItem>
+                    <MudSpacer />
+                    <MudItem Style="align-items: center; width: 100px; margin-top: 16px">
+                        <MudSelect Style="padding: 0px; margin:0px;" T="int" Value="@MutableState.Value.PageSize" ValueChanged="PageSizeChanged">
+                            <MudSelectItem Value="15">15</MudSelectItem>
+                            <MudSelectItem Value="25">25</MudSelectItem>
+                            <MudSelectItem Value="50">50</MudSelectItem>
+                            <MudSelectItem Value="100">100</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem Class="ms-3">
+                        <MudPagination Class="mt-4" Selected="MutableState!.Value.Page" SelectedChanged="PageChanged" Count="Count()" />
+                    </MudItem>
+                </MudGrid>
             </PagerContent>
+
         </MudTable>
     </MudPaper>
-}
-
-@code {
-    [Parameter]
-    public RenderFragment<Tclass> ChildContent { get; set; } = null!;
-
-    [Parameter]
-    public TableResponse<Tclass> Values { get; set; } = null!;
-
-    [Parameter]
-    public string[] SortColumns { get; set; } = null!;
-
-    [Parameter]
-    public IMutableState<TableOptions> MutableState { get; set; } = null!;
-
-    [Parameter]
-    public RenderFragment? HeadContent { get; set; }
-    
-    [Parameter]
-    public bool IsAction { get; set; } = true;
-
-    private void PageChanged(int page)
-    {
-        MutableState.Value.Page = page;
-        InvalidState();
-    }
-
-    private void OnSearch(string text)
-    {
-        MutableState.Value.Search = text;
-        InvalidState();
-    }
-
-    private void InvalidState()
-    {
-        Injector.PageHistoryState.SetPage(MutableState);
-        MutableState.Invalidate();
-    }
-
-    int Count() => (Values.TotalItems + MutableState.Value.PageSize - 1) / MutableState.Value.PageSize;
 }

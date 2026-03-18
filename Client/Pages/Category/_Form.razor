@@ -1,0 +1,21 @@
+<EditForm Model="@Model" OnValidSubmit="@OnValidSubmit">
+<FormContainer Title="@GetTitle()" MaxWidth="MaxWidth.ExtraLarge">
+    <Actions>
+        <SaveCancelButton OnCancel='() => Injector.PageHistoryState.Back("categories")' Processing="@Processing" />
+    </Actions>
+    <ChildContent>
+        <MudGrid>
+            <MudItem xs="8">
+                <MudPaper Class="pa-4">
+                        <ObjectGraphDataAnnotationsValidator />
+                        <ValidationSummary />
+                            <MudTextField @bind-Value="Model.CategoryName" Label="@L["CategoryName"]" AutoFocus="true" Variant="Variant.Outlined" For="@(() => Model.CategoryName)"Required="true"/>
+                            <MudTextField @bind-Value="Model.CarType" Label="@L["CarType"]" AutoFocus="false" Variant="Variant.Outlined" For="@(() => Model.CarType)"Required="true"/>
+                            <Client.Pages.Category._CategoryCarsMultiSelect @bind-Value="Model.CarsView" Label="@L["Cars"]" For="@(() => Model.CarsView)"Required="true"/>
+                            <input type="hidden" @bind-value="Model.Id"> 
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </ChildContent>
+</FormContainer>
+</EditForm>

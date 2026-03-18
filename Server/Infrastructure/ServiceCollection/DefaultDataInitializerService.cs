@@ -5,7 +5,7 @@
         var dbContextFactory = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
         using var dbContext = dbContextFactory.CreateDbContext();
         var configuration = app.Services.GetRequiredService<IConfiguration>();
-        dbContext.Database.EnsureCreated();
-        //await dbContext.Database.MigrateAsync();
+        // dbContext.Database.EnsureCreated();
+        await dbContext.Database.MigrateAsync();
     }
 }

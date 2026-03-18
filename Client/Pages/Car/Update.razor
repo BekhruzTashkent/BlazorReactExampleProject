@@ -1,0 +1,10 @@
+@page "/cars/{Id:long}"
+@inherits ComputedStateComponent<CarView>
+@{
+    var Model = State.GetValue(Injector);
+}
+
+<Client.Pages.Car._Form OnSubmit="OnSubmit" 
+                                    Model="Model" 
+                                    Processing="@Processing" 
+                                    IsNew="false"/>

@@ -1,0 +1,20 @@
+<EditForm Model="@Model" OnValidSubmit="@OnValidSubmit">
+<FormContainer Title="@GetTitle()" MaxWidth="MaxWidth.ExtraLarge">
+    <Actions>
+        <SaveCancelButton OnCancel='() => Injector.PageHistoryState.Back("todos")' Processing="@Processing" />
+    </Actions>
+    <ChildContent>
+        <MudGrid>
+            <MudItem xs="8">
+                <MudPaper Class="pa-4">
+                        <ObjectGraphDataAnnotationsValidator />
+                        <ValidationSummary />
+                            <MudTextField @bind-Value="Model.Name" Label="@L["Name"]" AutoFocus="true" Variant="Variant.Outlined" For="@(() => Model.Name)"Required="true"/>
+                            <MudNumericField @bind-Value="Model.ImageId" AutoFocus="false" Label="@L["ImageId"]" Variant="Variant.Outlined" For="@(() => Model.ImageId)"/>
+                            <input type="hidden" @bind-value="Model.Id"> 
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </ChildContent>
+</FormContainer>
+</EditForm>

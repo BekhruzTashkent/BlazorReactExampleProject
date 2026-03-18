@@ -1,0 +1,24 @@
+<EditForm Model="@Model" OnValidSubmit="@OnValidSubmit">
+<FormContainer Title="@GetTitle()" MaxWidth="MaxWidth.ExtraLarge">
+    <Actions>
+        <SaveCancelButton OnCancel='() => Injector.PageHistoryState.Back("cars")' Processing="@Processing" />
+    </Actions>
+    <ChildContent>
+        <MudGrid>
+            <MudItem xs="8">
+                <MudPaper Class="pa-4">
+                        <ObjectGraphDataAnnotationsValidator />
+                        <ValidationSummary />
+                            <MudTextField @bind-Value="Model.Name" Label="@L["Name"]" AutoFocus="true" Variant="Variant.Outlined" For="@(() => Model.Name)"Required="true"/>
+                            <MudTextField @bind-Value="Model.Image" Label="@L["Image"]" AutoFocus="false" Variant="Variant.Outlined" For="@(() => Model.Image)"Required="true"/>
+                            <MudTextField @bind-Value="Model.Price" Label="@L["Price"]" AutoFocus="false" Variant="Variant.Outlined" For="@(() => Model.Price)"Required="true"/>
+                            <MudTextField @bind-Value="Model.Color" Label="@L["Color"]" AutoFocus="false" Variant="Variant.Outlined" For="@(() => Model.Color)"Required="true"/>
+                            <MudNumericField @bind-Value="Model.CategoryId" AutoFocus="false" Label="@L["CategoryId"]" Variant="Variant.Outlined" For="@(() => Model.CategoryId)"Required="true"/>
+                            <Client.Pages.Car._CarCategoriesSelect @bind-Value="Model.CategoryView" Label="@L["Category"]" For="@(() => Model.CategoryView)"/>
+                            <input type="hidden" @bind-value="Model.Id"> 
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </ChildContent>
+</FormContainer>
+</EditForm>
