@@ -20,13 +20,7 @@ interface DataTableProps {
   onDelete: (id: unknown) => void;
 }
 
-// Cache for relation display values
-const relationCache = new Map<string, Map<unknown, string>>();
-
 async function loadRelationOptions(field: FieldSchema): Promise<Map<unknown, string>> {
-  const cacheKey = field.relation!.endpoint;
-  if (relationCache.has(cacheKey)) return relationCache.get(cacheKey)!;
-
   const res = await apiClient.get<TableResponse<Row>>(
     field.relation!.endpoint, { page: 0, pageSize: 1000 }
   );
@@ -34,7 +28,6 @@ async function loadRelationOptions(field: FieldSchema): Promise<Map<unknown, str
   for (const item of res.items) {
     map.set(item[field.relation!.valueField], String(item[field.relation!.displayField] ?? ''));
   }
-  relationCache.set(cacheKey, map);
   return map;
 }
 
@@ -59,7 +52,7 @@ export function DataTable({
     ).then(entries => {
       setRelationMaps(Object.fromEntries(entries));
     });
-  }, [schema.name]);
+  }, [schema.name, data]);
 
   function renderCell(row: Row, field: FieldSchema): string {
     const value = row[field.name];

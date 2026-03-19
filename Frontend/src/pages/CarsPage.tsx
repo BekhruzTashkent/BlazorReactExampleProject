@@ -1,11 +1,14 @@
-// Thin page shell connecting Car schema/api to generic components.
-// PoC scaffolding — proves one entity E2E without entity-specific UI code.
+// Cars page — full CRUD via Fusion RPC (reads + commands).
+// Reads use useComputedState with server-side invalidation.
+// Writes use Fusion Commands (callTypeId: 0) with Session.Default.
 
-import { useEffect, useState, useCallback } from 'react';
-import { carApi } from '../api/car.api';
+import { useState } from 'react';
+import { useComputedState } from '@actuallab/fusion-react';
+import { AsyncContext } from '@actuallab/core';
+import { useFusion } from '../lib/fusion-context';
+import { DEFAULT_SESSION } from '../lib/fusion-client';
 import { carSchema } from '../schemas/car.schema';
 import type { CarView } from '../types/car.types';
-import type { TableResponse } from '../types/common.types';
 import { DataTable } from '../components/DataTable';
 import { EntityForm } from '../components/EntityForm';
 
@@ -14,24 +17,24 @@ type Mode = 'list' | 'create' | 'edit';
 const PAGE_SIZE = 10;
 
 export function CarsPage() {
+  const { carService } = useFusion();
   const [mode, setMode] = useState<Mode>('list');
-  const [data, setData] = useState<TableResponse<CarView>>({ items: [], totalItems: 0 });
   const [page, setPage] = useState(0);
   const [editingRow, setEditingRow] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  const load = useCallback(async (p: number) => {
-    setLoading(true);
-    try {
-      const res = await carApi.getAll({ page: p, pageSize: PAGE_SIZE });
-      setData(res);
-      setPage(p);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Fusion RPC reactive read — auto-invalidated when server signals changes after commands.
+  const { value: data, isInitial, error } = useComputedState(
+    () => {
+      const ctx = AsyncContext.current;
+      return carService.GetAll({ page, pageSize: PAGE_SIZE }, ctx);
+    },
+    [carService, page],
+  );
 
-  useEffect(() => { load(0); }, [load]);
+  const items = (data?.items ?? []) as unknown as Record<string, unknown>[];
+  const total = data?.totalItems ?? 0;
+
+  // --- Write flows via Fusion RPC Commands ---
 
   function handleEdit(row: Record<string, unknown>) {
     setEditingRow(row);
@@ -40,25 +43,26 @@ export function CarsPage() {
 
   async function handleDelete(id: unknown) {
     if (!confirm(`Delete ${carSchema.name} #${id}?`)) return;
-    await carApi.delete(id as number);
-    load(page);
+    await carService.Delete({ session: DEFAULT_SESSION, id: id as number });
   }
 
   async function handleSubmit(payload: Record<string, unknown>) {
+    const entity = payload as unknown as CarView;
     if (mode === 'create') {
-      await carApi.create(payload as unknown as CarView);
+      await carService.Create({ session: DEFAULT_SESSION, entity });
     } else {
-      await carApi.update(payload as unknown as CarView);
+      await carService.Update({ session: DEFAULT_SESSION, entity });
     }
     setMode('list');
     setEditingRow(null);
-    load(page);
   }
 
   function handleCancel() {
     setMode('list');
     setEditingRow(null);
   }
+
+  // --- Render ---
 
   if (mode === 'create' || mode === 'edit') {
     return (
@@ -79,14 +83,15 @@ export function CarsPage() {
         <h2>Cars</h2>
         <button onClick={() => setMode('create')}>+ New Car</button>
       </div>
-      {loading && <div>Loading...</div>}
+      {isInitial && <div>Loading...</div>}
+      {error != null && <div style={{ color: 'red' }}>Error: {String(error)}</div>}
       <DataTable
         schema={carSchema}
-        data={data.items as unknown as Record<string, unknown>[]}
-        total={data.totalItems}
+        data={items}
+        total={total}
         page={page}
         pageSize={PAGE_SIZE}
-        onPageChange={p => load(p)}
+        onPageChange={setPage}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />

@@ -9,6 +9,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@actuallab/core": "^12.1.100",
+    "@actuallab/fusion": "^12.1.100",
+    "@actuallab/fusion-react": "^12.1.100",
+    "@actuallab/fusion-rpc": "^12.1.100",
+    "@actuallab/rpc": "^12.1.100",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.5.0"

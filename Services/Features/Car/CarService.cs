@@ -48,6 +48,7 @@ public class CarService(IServiceProvider services) : DbServiceBase<AppDbContext>
         if (Invalidation.IsActive)
         {
             _ = await Invalidate();
+            _ = await Services.GetRequiredService<ICategoryService>().Invalidate();
             return;
         }
 
@@ -65,6 +66,7 @@ public class CarService(IServiceProvider services) : DbServiceBase<AppDbContext>
         if (Invalidation.IsActive)
         {
             _ = await Invalidate();
+            _ = await Services.GetRequiredService<ICategoryService>().Invalidate();
             return;
         }
         await using var dbContext = await DbHub.CreateOperationDbContext(cancellationToken);
@@ -83,6 +85,7 @@ public class CarService(IServiceProvider services) : DbServiceBase<AppDbContext>
         if (Invalidation.IsActive)
         {
             _ = await Invalidate();
+            _ = await Services.GetRequiredService<ICategoryService>().Invalidate();
             return;
         }
         await using var dbContext = await DbHub.CreateOperationDbContext(cancellationToken);

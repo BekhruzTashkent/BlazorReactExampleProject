@@ -10,6 +10,10 @@ export default defineConfig({
         target: 'http://localhost:7100',
         changeOrigin: true,
       },
+      '/rpc/ws': {
+        target: 'ws://localhost:7100',
+        ws: true,
+      },
     },
   },
 });

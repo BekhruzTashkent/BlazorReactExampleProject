@@ -1,11 +1,14 @@
-// Thin page shell — proves schema-driven approach generalizes to second entity.
-// PoC scaffolding — zero entity-specific UI logic.
+// Categories page — full CRUD via Fusion RPC (reads + commands).
+// Reads use useComputedState with server-side invalidation.
+// Writes use Fusion Commands (callTypeId: 0) with Session.Default.
 
-import { useEffect, useState, useCallback } from 'react';
-import { categoryApi } from '../api/category.api';
+import { useState } from 'react';
+import { useComputedState } from '@actuallab/fusion-react';
+import { AsyncContext } from '@actuallab/core';
+import { useFusion } from '../lib/fusion-context';
+import { DEFAULT_SESSION } from '../lib/fusion-client';
 import { categorySchema } from '../schemas/category.schema';
 import type { CategoryView } from '../types/category.types';
-import type { TableResponse } from '../types/common.types';
 import { DataTable } from '../components/DataTable';
 import { EntityForm } from '../components/EntityForm';
 
@@ -14,41 +17,52 @@ type Mode = 'list' | 'create' | 'edit';
 const PAGE_SIZE = 10;
 
 export function CategoriesPage() {
+  const { categoryService } = useFusion();
   const [mode, setMode] = useState<Mode>('list');
-  const [data, setData] = useState<TableResponse<CategoryView>>({ items: [], totalItems: 0 });
   const [page, setPage] = useState(0);
   const [editingRow, setEditingRow] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(false);
 
-  const load = useCallback(async (p: number) => {
-    setLoading(true);
-    try {
-      const res = await categoryApi.getAll({ page: p, pageSize: PAGE_SIZE });
-      setData(res);
-      setPage(p);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Fusion RPC reactive read — auto-invalidated when server signals changes after commands.
+  const { value: data, isInitial, error } = useComputedState(
+    () => {
+      const ctx = AsyncContext.current;
+      return categoryService.GetAll({ page, pageSize: PAGE_SIZE }, ctx);
+    },
+    [categoryService, page],
+  );
 
-  useEffect(() => { load(0); }, [load]);
+  const items = (data?.items ?? []) as unknown as Record<string, unknown>[];
+  const total = data?.totalItems ?? 0;
+
+  // --- Write flows via Fusion RPC Commands ---
+
+  function handleEdit(row: Record<string, unknown>) {
+    setEditingRow(row);
+    setMode('edit');
+  }
 
   async function handleDelete(id: unknown) {
     if (!confirm(`Delete ${categorySchema.name} #${id}?`)) return;
-    await categoryApi.delete(id as number);
-    load(page);
+    await categoryService.Delete({ session: DEFAULT_SESSION, id: id as number });
   }
 
   async function handleSubmit(payload: Record<string, unknown>) {
+    const entity = payload as unknown as CategoryView;
     if (mode === 'create') {
-      await categoryApi.create(payload as unknown as CategoryView);
+      await categoryService.Create({ session: DEFAULT_SESSION, entity });
     } else {
-      await categoryApi.update(payload as unknown as CategoryView);
+      await categoryService.Update({ session: DEFAULT_SESSION, entity });
     }
     setMode('list');
     setEditingRow(null);
-    load(page);
   }
+
+  function handleCancel() {
+    setMode('list');
+    setEditingRow(null);
+  }
+
+  // --- Render ---
 
   if (mode === 'create' || mode === 'edit') {
     return (
@@ -57,7 +71,7 @@ export function CategoriesPage() {
           schema={categorySchema}
           initialData={mode === 'edit' ? editingRow : null}
           onSubmit={handleSubmit}
-          onCancel={() => { setMode('list'); setEditingRow(null); }}
+          onCancel={handleCancel}
         />
       </div>
     );
@@ -69,15 +83,16 @@ export function CategoriesPage() {
         <h2>Categories</h2>
         <button onClick={() => setMode('create')}>+ New Category</button>
       </div>
-      {loading && <div>Loading...</div>}
+      {isInitial && <div>Loading...</div>}
+      {error != null && <div style={{ color: 'red' }}>Error: {String(error)}</div>}
       <DataTable
         schema={categorySchema}
-        data={data.items as unknown as Record<string, unknown>[]}
-        total={data.totalItems}
+        data={items}
+        total={total}
         page={page}
         pageSize={PAGE_SIZE}
-        onPageChange={p => load(p)}
-        onEdit={row => { setEditingRow(row); setMode('edit'); }}
+        onPageChange={setPage}
+        onEdit={handleEdit}
         onDelete={handleDelete}
       />
     </div>
